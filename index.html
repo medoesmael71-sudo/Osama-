@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ليالي الامتحان الذكية - تكنولوجيا المعلومات والاتصالات | الصف الخامس الابتدائي</title>
+<style>
+  :root {
+    --royal: #1a237e;
+    --royal-dark: #0d1348;
+    --royal-light: #283593;
+    --gold: #d4af37;
+    --gold-bright: #ffd54f;
+    --gold-soft: #fff8e1;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #182032;
+    --muted: #5c667a;
+    --success: #1b8a5a;
+    --success-bg: #e8f7f0;
+    --danger: #c62828;
+    --danger-bg: #fdecec;
+    --border: #dfe4f0;
+    --shadow: 0 10px 30px rgba(26, 35, 126, 0.08);
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* Celebratory Confetti & Banner */
+  .celebration-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+    display: none;
+  }
+
+  .celebration-overlay.active {
+    display: block;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 11px;
+    height: 18px;
+    border-radius: 3px;
+    animation: confettiFall var(--dur, 1.8s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    opacity: 0.95;
+  }
+
+  @keyframes confettiFall {
+    0% {
+      transform: translateY(-20px) translateX(0) rotate(0deg) scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(105vh) translateX(var(--drift, 60px)) rotate(720deg) scale(0.85);
+      opacity: 0;
+    }
+  }
+
+  .celebration-toast {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: linear-gradient(135deg, var(--royal-dark), var(--royal));
+    color: var(--gold-bright);
+    border: 2px solid var(--gold);
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 1rem;
+    box-shadow: 0 12px 30px rgba(13, 19, 72, 0.35);
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .celebration-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Top Header */
+  .top-header {
+    background: linear-gradient(135deg, var(--royal-dark), var(--royal));
+    color: #fff;
+    padding: 18px 20px;
+    border-bottom: 4px solid var(--gold);
+    box-shadow: 0 6px 20px rgba(13, 19, 72, 0.18);
+  }
+
+  .header-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand-title h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--gold-bright);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-title p {
+    font-size: 0.92rem;
+    color: #e8ecff;
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .student-pill {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 213, 79, 0.45);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .student-pill span {
+    color: var(--gold-bright);
+  }
+
+  /* Stepper Bar */
+  .stepper-wrap {
+    max-width: 980px;
+    width: 100%;
+    margin: 18px auto 0;
+    padding: 0 16px;
+  }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .step-btn {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-family: inherit;
+  }
+
+  .step-btn .step-num {
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #eef1f8;
+    color: var(--royal);
+  }
+
+  .step-btn .step-label {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .step-btn.active {
+    border-color: var(--royal);
+    background: linear-gradient(180deg, #ffffff, #f3f5ff);
+    box-shadow: 0 6px 18px rgba(26, 35, 126, 0.14);
+  }
+
+  .step-btn.active .step-num {
+    background: var(--royal);
+    color: var(--gold-bright);
+  }
+
+  .step-btn.completed {
+    border-color: var(--success);
+    background: #f6fcf9;
+  }
+
+  .step-btn.completed .step-num {
+    background: var(--success);
+    color: #fff;
+  }
+
+  .step-btn.locked {
+    opacity: 0.58;
+    cursor: not-allowed;
+    background: #f1f3f8;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 980px;
+    width: 100%;
+    margin: 18px auto 28px;
+    padding: 0 16px;
+    flex: 1;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .card-body {
+    padding: 24px;
+  }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 11px 20px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--royal), var(--royal-light));
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(26, 35, 126, 0.22);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(26, 35, 126, 0.3);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #c99b1e, var(--gold-bright));
+    color: var(--royal-dark);
+    box-shadow: 0 6px 16px rgba(212, 175, 55, 0.3);
+  }
+
+  .btn-gold:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+  }
+
+  .btn-whatsapp {
+    background: #128c7e;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(18, 140, 126, 0.25);
+  }
+
+  .btn-whatsapp:hover:not(:disabled) {
+    background: #0e7367;
+    transform: translateY(-1px);
+  }
+
+  .btn-outline {
+    background: #fff;
+    color: var(--royal);
+    border: 2px solid var(--royal);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background: #f3f5ff;
+  }
+
+  .btn-soft {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 8px 14px;
+    font-size: 0.86rem;
+  }
+
+  .btn-soft:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .btn-danger-outline {
+    background: #fff;
+    color: var(--danger);
+    border: 1.5px solid #f2b8b8;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+  }
+
+  /* Home View */
+  .hero-box {
+    background: linear-gradient(135deg, #f8f9ff 0%, #eef2ff 100%);
+    border: 2px solid #d9e0fa;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 22px;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: var(--royal);
+    color: var(--gold-bright);
+    font-weight: 800;
+    font-size: 0.84rem;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .hero-box h2 {
+    font-size: 1.55rem;
+    color: var(--royal-dark);
+    margin-bottom: 8px;
+  }
+
+  .hero-box p {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-weight: 800;
+    color: var(--royal-dark);
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+
+  .input-control {
+    width: 100%;
+    padding: 13px 16px;
+    border: 2px solid #cfd6ea;
+    border-radius: 12px;
+    font-size: 1.02rem;
+    font-family: inherit;
+    color: var(--text);
+    transition: border-color 0.2s;
+    background: #fff;
+  }
+
+  .input-control:focus {
+    outline: none;
+    border-color: var(--royal);
+    box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.08);
+  }
+
+  .error-text {
+    color: var(--danger);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 6px;
+    min-height: 20px;
+  }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: 20px 0 24px;
+  }
+
+  .rule-item {
+    background: #fafbff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .rule-item strong {
+    display: block;
+    color: var(--royal);
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+  }
+
+  .rule-item span {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  /* Chests Grid (Stage 1) */
+  .stage-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #eef1f8;
+  }
+
+  .stage-top h2 {
+    font-size: 1.3rem;
+    color: var(--royal-dark);
+  }
+
+  .score-chip {
+    background: var(--gold-soft);
+    border: 1.5px solid var(--gold);
+    color: var(--royal-dark);
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+  }
+
+  .chests-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .chest-card {
+    background: linear-gradient(180deg, #fffdf6, #fff6da);
+    border: 2px solid #e6c55a;
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+
+  .chest-card:hover:not(:disabled) {
+    transform: translateY(-3px);
+    border-color: var(--royal);
+    box-shadow: 0 8px 18px rgba(26, 35, 126, 0.14);
+  }
+
+  .chest-card.current-chest {
+    border-color: var(--royal);
+    box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.16);
+  }
+
+  .chest-card.opened-correct {
+    background: var(--success-bg);
+    border-color: var(--success);
+    cursor: default;
+  }
+
+  .chest-card.opened-wrong {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    cursor: default;
+  }
+
+  .chest-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .chest-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--royal-dark);
+    display: block;
+  }
+
+  .chest-status {
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 4px;
+    display: block;
+    color: var(--muted);
+  }
+
+  /* Question Box (Stages 1, 2, 3) */
+  .question-box {
+    background: #fbfcff;
+    border: 2px solid #d9e0f5;
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 10px;
+    position: relative;
+  }
+
+  .question-box.win-glow {
+    border-color: var(--success);
+    box-shadow: 0 0 0 4px rgba(27, 138, 90, 0.16);
+  }
+
+  .q-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--royal);
+  }
+
+  .q-text {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .options-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: right;
+    background: #fff;
+    border: 2px solid #d8dfef;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--royal);
+    background: #f4f6ff;
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-letter {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #eef1f9;
+    color: var(--royal);
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: #105c3b;
+  }
+
+  .option-btn.correct .opt-letter {
+    background: var(--success);
+    color: #fff;
+  }
+
+  .option-btn.wrong {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: #8e1818;
+  }
+
+  .option-btn.wrong .opt-letter {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .option-btn.dimmed {
+    opacity: 0.58;
+  }
+
+  .feedback-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    display: none;
+  }
+
+  .feedback-box.show {
+    display: block;
+  }
+
+  .feedback-box.is-correct {
+    background: var(--success-bg);
+    border: 1.5px solid #8bd4b2;
+    color: #115e3c;
+  }
+
+  .feedback-box.is-wrong {
+    background: var(--danger-bg);
+    border: 1.5px solid #f2aaaa;
+    color: #8f1919;
+  }
+
+  .feedback-explain {
+    font-weight: 600;
+    font-size: 0.94rem;
+    margin-top: 6px;
+    color: var(--text);
+  }
+
+  .q-actions {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* Stage 4: Certificate */
+  .certificate-frame {
+    border: 4px double var(--gold);
+    background: linear-gradient(180deg, #fffdf7 0%, #ffffff 45%, #f9faff 100%);
+    border-radius: 18px;
+    padding: 28px 24px;
+    text-align: center;
+    position: relative;
+  }
+
+  .cert-ribbon {
+    display: inline-block;
+    background: var(--royal);
+    color: var(--gold-bright);
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    margin-bottom: 10px;
+  }
+
+  .cert-title {
+    font-size: 1.85rem;
+    font-weight: 900;
+    color: var(--royal-dark);
+    margin-bottom: 8px;
+  }
+
+  .cert-subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 16px;
+  }
+
+  .cert-student-name {
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: var(--royal);
+    background: var(--gold-soft);
+    border: 2px dashed var(--gold);
+    display: inline-block;
+    padding: 8px 26px;
+    border-radius: 14px;
+    margin: 8px 0 16px;
+  }
+
+  .cert-summary {
+    max-width: 660px;
+    margin: 0 auto 20px;
+    font-size: 1.03rem;
+    color: var(--text);
+  }
+
+  .cert-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .cert-stat-box {
+    background: #f4f6fc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 18px;
+    min-width: 150px;
+  }
+
+  .cert-stat-box strong {
+    display: block;
+    font-size: 1.15rem;
+    color: var(--royal-dark);
+  }
+
+  .cert-stat-box span {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .share-result-panel {
+    max-width: 700px;
+    margin: 18px auto 0;
+    background: #f4f7ff;
+    border: 1.5px solid #cbd6f5;
+    border-radius: 14px;
+    padding: 16px;
+    text-align: right;
+  }
+
+  .share-result-panel h4 {
+    color: var(--royal-dark);
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+
+  .summary-preview {
+    background: #fff;
+    border: 1px solid #d5ddf0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    white-space: pre-line;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .cert-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  /* Teacher Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 15, 45, 0.62);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 2000;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 780px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    border: 2px solid var(--gold);
+  }
+
+  .modal-head {
+    background: var(--royal-dark);
+    color: #fff;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-head h3 {
+    color: var(--gold-bright);
+    font-size: 1.15rem;
+  }
+
+  .close-btn {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    font-weight: 800;
+  }
+
+  .modal-body {
+    padding: 20px;
+  }
+
+  .records-table-wrap {
+    overflow-x: auto;
+    margin-top: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: right;
+  }
+
+  th {
+    background: #eef2fc;
+    color: var(--royal-dark);
+    font-weight: 800;
+  }
+
+  /* Royal Indigo & Gold Branding Bar (Every Question, Certificate & Page Footer) */
+  .branding-bar {
+    background: linear-gradient(135deg, var(--royal-dark), var(--royal));
+    color: #fff;
+    border-top: 3px solid var(--gold);
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+  }
+
+  .branding-bar.in-card {
+    border-radius: 14px;
+    margin-top: 18px;
+    border: 1.5px solid var(--gold);
+  }
+
+  .branding-person {
+    font-weight: 800;
+    font-size: 0.98rem;
+    color: var(--gold-bright);
+  }
+
+  .branding-slogan {
+    font-size: 0.9rem;
+    color: #f2f5ff;
+    font-weight: 600;
+  }
+
+  .branding-phone {
+    background: rgba(212, 175, 55, 0.18);
+    border: 1px solid var(--gold);
+    color: var(--gold-bright);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    direction: ltr;
+    display: inline-block;
+  }
+
+  .page-footer {
+    margin-top: auto;
+  }
+
+  @media print {
+    body {
+      background: #fff;
+    }
+    .top-header,
+    .stepper-wrap,
+    .no-print,
+    .page-footer,
+    .celebration-overlay,
+    .celebration-toast {
+      display: none !important;
+    }
+    .container {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+    }
+    .card {
+      box-shadow: none;
+      border: none;
+    }
+    .certificate-frame {
+      border: 4px solid var(--gold);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .stepper {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .brand-title h1 {
+      font-size: 1.25rem;
+    }
+    .celebration-toast {
+      font-size: 0.88rem;
+      padding: 10px 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="celebration-overlay" id="celebrationOverlay" aria-hidden="true"></div>
+<div class="celebration-toast" id="celebrationToast" role="status" aria-live="polite">
+  <span>🎉</span>
+  <span id="celebrationText">إجابة رائعة وموفقة!</span>
+</div>
+
+<header class="top-header">
+  <div class="header-inner">
+    <div class="brand-title">
+      <h1>⚡ ليالي الامتحان الذكية</h1>
+      <p>تكنولوجيا المعلومات والاتصالات — الصف الخامس الابتدائي (المحور الأول والثاني)</p>
+    </div>
+    <div class="header-actions">
+      <div class="student-pill" id="headerStudentBadge">الطالب: <span>لم يُدخل بعد</span></div>
+      <button type="button" class="btn btn-soft" id="openTeacherBtn">🔐 لوحة المعلم</button>
+    </div>
+  </div>
+</header>
+
+<div class="stepper-wrap">
+  <div class="stepper" id="stepper">
+    <button type="button" class="step-btn active" data-stage="home">
+      <span class="step-num">البداية</span>
+      <span class="step-label">الرئيسية</span>
+    </button>
+    <button type="button" class="step-btn locked" data-stage="stage1" disabled>
+      <span class="step-num">المرحلة 1</span>
+      <span class="step-label">صندوق الكنز</span>
+    </button>
+    <button type="button" class="step-btn locked" data-stage="stage2" disabled>
+      <span class="step-num">المرحلة 2</span>
+      <span class="step-label">اختبر معلوماتك</span>
+    </button>
+    <button type="button" class="step-btn locked" data-stage="stage3" disabled>
+      <span class="step-num">المرحلة 3</span>
+      <span class="step-label">تحدي الامتحان</span>
+    </button>
+    <button type="button" class="step-btn locked" data-stage="stage4" style="display:none;" disabled>
+      <span class="step-num">المرحلة 4</span>
+      <span class="step-label">شهادة الإنجاز</span>
+    </button>
+  </div>
+</div>
+
+<main class="container">
+  <!-- HOME SCREEN -->
+  <section class="card" id="screen-home">
+    <div class="card-body">
+      <div class="hero-box">
+        <span class="hero-badge">المنهج المعدّل • المحور الأول والثاني</span>
+        <h2>أهلاً بك في ليالي الامتحان الذكية</h2>
+        <p>مراجعة تفاعلية ذكية وشاملة لمنهج تكنولوجيا المعلومات والاتصالات للصف الخامس الابتدائي (المحور الأول والمحور الثاني بدون درس المستكشف النشط). ابدأ بكتابة اسمك الثلاثي ثم انطلق عبر المراحل لتحصل على شهادة الإنجاز.</p>
+      </div>
+
+      <form id="startForm" novalidate>
+        <div class="form-group">
+          <label for="studentNameInput">اكتب اسمك الثلاثي كاملاً للبدء (٣ كلمات على الأقل):</label>
+          <input
+            type="text"
+            id="studentNameInput"
+            class="input-control"
+            placeholder="مثال: أحمد محمد علي"
+            autocomplete="name"
+          />
+          <div class="error-text" id="nameError"></div>
+        </div>
+
+        <div class="rules-grid">
+          <div class="rule-item">
+            <strong>١. صندوق الكنز</strong>
+            <span>افتح الصناديق الستة وأجب عن أسئلة المحورين؛ ومع كل إجابة صحيحة احتفال مميز وانتقال مباشر للكنز التالي.</span>
+          </div>
+          <div class="rule-item">
+            <strong>٢. اختبر معلوماتك</strong>
+            <span>مجموعة أسئلة متنوعة بتوزيع متوازن لمواضع الإجابات الصحيحة ومحاولة واحدة لكل سؤال.</span>
+          </div>
+          <div class="rule-item">
+            <strong>٣. تحدي الامتحان</strong>
+            <span>اختبار تركيز شامل يجمع أفكار المحور الأول والثاني لقياس جاهزيتك للامتحان.</span>
+          </div>
+          <div class="rule-item">
+            <strong>٤. شهادة الإنجاز وإرسال النتيجة</strong>
+            <span>احصل على شهادتك باسمك الثلاثي وأرسل نتيجتك مباشرة للأستاذ أسامة رمضان عبر واتساب.</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">🚀 ابدأ رحلة المراجعة الآن</button>
+      </form>
+
+      <div class="branding-bar in-card">
+        <div>
+          <div class="branding-person">أ/ أسامة رمضان — معلم التكنولوجيا والبرمجة</div>
+          <div class="branding-slogan">معاً نصنع جيلاً رقمياً مبدعاً وواثقاً</div>
+        </div>
+        <div class="branding-phone">01287762666</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 1: TREASURE CHEST -->
+  <section class="card" id="screen-stage1" style="display:none;">
+    <div class="card-body">
+      <div class="stage-top">
+        <h2>🧰 المرحلة الأولى: صندوق الكنز</h2>
+        <div class="score-chip" id="stage1ScoreBadge">نقاط الكنز: 0 / 6</div>
+      </div>
+
+      <p style="color:var(--muted); margin-bottom:14px;">اختر الصندوق أو انتقل مباشرة من صندوق لآخر؛ لكل سؤال محاولة واحدة فقط مع شرح فوري واحتفال عند الإجابة الصحيحة.</p>
+
+      <div class="chests-grid" id="chestsGrid"></div>
+
+      <div class="question-box" id="stage1QuestionBox"></div>
+
+      <div class="branding-bar in-card">
+        <div>
+          <div class="branding-person">أ/ أسامة رمضان — معلم التكنولوجيا والبرمجة</div>
+          <div class="branding-slogan">معاً نصنع جيلاً رقمياً مبدعاً وواثقاً</div>
+        </div>
+        <div class="branding-phone">01287762666</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: KNOWLEDGE CHECK -->
+  <section class="card" id="screen-stage2" style="display:none;">
+    <div class="card-body">
+      <div class="stage-top">
+        <h2>🧠 المرحلة الثانية: اختبر معلوماتك</h2>
+        <div class="score-chip" id="stage2ScoreBadge">الدرجة: 0 / 6</div>
+      </div>
+
+      <div class="question-box" id="stage2QuestionBox"></div>
+
+      <div class="branding-bar in-card">
+        <div>
+          <div class="branding-person">أ/ أسامة رمضان — معلم التكنولوجيا والبرمجة</div>
+          <div class="branding-slogan">معاً نصنع جيلاً رقمياً مبدعاً وواثقاً</div>
+        </div>
+        <div class="branding-phone">01287762666</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: EXAM CHALLENGE -->
+  <section class="card" id="screen-stage3" style="display:none;">
+    <div class="card-body">
+      <div class="stage-top">
+        <h2>🏆 المرحلة الثالثة: تحدي الامتحان</h2>
+        <div class="score-chip" id="stage3ScoreBadge">الدرجة: 0 / 6</div>
+      </div>
+
+      <div class="question-box" id="stage3QuestionBox"></div>
+
+      <div class="branding-bar in-card">
+        <div>
+          <div class="branding-person">أ/ أسامة رمضان — معلم التكنولوجيا والبرمجة</div>
+          <div class="branding-slogan">معاً نصنع جيلاً رقمياً مبدعاً وواثقاً</div>
+        </div>
+        <div class="branding-phone">01287762666</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4: CERTIFICATE -->
+  <section class="card" id="screen-stage4" style="display:none;">
+    <div class="card-body">
+      <div class="certificate-frame" id="certificateFrame">
+        <div class="cert-ribbon">🏅 شهادة إنجاز وتفوق رقمي</div>
+        <h2 class="cert-title">شهادة إتمام ليالي الامتحان الذكية</h2>
+        <p class="cert-subtitle">تُمنح هذه الشهادة تقديراً لإتمام مراجعة مادة تكنولوجيا المعلومات والاتصالات (المحور الأول والثاني)</p>
+
+        <div class="cert-student-name" id="certStudentName">اسم الطالب الثلاثي</div>
+
+        <p class="cert-summary" id="certSummaryText">
+          لقد أتمّ الطالب بنجاح مراحل المراجعة الذكية وأظهر اجتهاداً وتميزاً في فهم مفاهيم التكنولوجيا الرقمية.
+        </p>
+
+        <div class="cert-stats">
+          <div class="cert-stat-box">
+            <strong id="certTotalScore">0 / 18</strong>
+            <span>إجمالي الدرجات</span>
+          </div>
+          <div class="cert-stat-box">
+            <strong id="certPercentage">0%</strong>
+            <span>نسبة الإنجاز</span>
+          </div>
+          <div class="cert-stat-box">
+            <strong id="certDate">--/--/----</strong>
+            <span>تاريخ الإتمام</span>
+          </div>
+        </div>
+
+        <div class="share-result-panel no-print">
+          <h4>📤 إرسال النتيجة للأستاذ أسامة رمضان</h4>
+          <div class="summary-preview" id="resultSummaryPreview"></div>
+          <div class="cert-actions">
+            <a class="btn btn-whatsapp" id="whatsappSendBtn" target="_blank" rel="noopener noreferrer">
+              💬 إرسال النتيجة عبر واتساب
+            </a>
+            <button type="button" class="btn btn-outline" id="copySummaryBtn">📋 نسخ نص النتيجة</button>
+          </div>
+          <div id="copyFeedback" style="font-size:0.86rem; font-weight:700; color:var(--success); margin-top:8px; min-height:20px;"></div>
+        </div>
+
+        <div class="cert-actions no-print">
+          <button type="button" class="btn btn-gold" id="printCertBtn">🖨️ طباعة الشهادة</button>
+          <button type="button" class="btn btn-primary" id="restartExamBtn">🔄 بدء طالب جديد</button>
+        </div>
+
+        <div class="branding-bar in-card">
+          <div>
+            <div class="branding-person">أ/ أسامة رمضان — معلم التكنولوجيا والبرمجة</div>
+            <div class="branding-slogan">معاً نصنع جيلاً رقمياً مبدعاً وواثقاً</div>
+          </div>
+          <div class="branding-phone">01287762666</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-footer">
+  <div class="branding-bar">
+    <div>
+      <div class="branding-person">أ/ أسامة رمضان — معلم التكنولوجيا والبرمجة</div>
+      <div class="branding-slogan">معاً نصنع جيلاً رقمياً مبدعاً وواثقاً</div>
+    </div>
+    <div class="branding-phone">01287762666</div>
+  </div>
+</footer>
+
+<!-- TEACHER MODAL -->
+<div class="modal-backdrop" id="teacherModal" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="teacherModalTitle">🔐 لوحة متابعة المعلم</h3>
+      <button type="button" class="close-btn" id="closeTeacherBtn" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="teacherAuthBox">
+        <div class="form-group">
+          <label for="teacherPinInput">أدخل رمز الدخول الخاص بالمعلم:</label>
+          <input type="password" id="teacherPinInput" class="input-control" placeholder="أدخل الرمز السري" maxlength="10" />
+          <div class="error-text" id="pinError"></div>
+        </div>
+        <button type="button" class="btn btn-primary" id="verifyPinBtn">دخول للوحة</button>
+      </div>
+
+      <div id="teacherPanelBox" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <strong>السجلات المحفوظة على هذا المتصفح:</strong>
+            <span id="recordsCountLabel" style="color:var(--royal); font-weight:800;">0</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn btn-success" id="exportCsvBtn" style="padding:8px 14px; font-size:0.86rem;">📥 تصدير CSV</button>
+            <button type="button" class="btn btn-danger-outline" id="clearRecordsBtn">🗑️ مسح السجلات</button>
+          </div>
+        </div>
+
+        <div class="records-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الاسم الثلاثي</th>
+                <th>الكنز (1)</th>
+                <th>اختبر معلوماتك (2)</th>
+                <th>تحدي الامتحان (3)</th>
+                <th>المجموع</th>
+                <th>التاريخ</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const TEACHER_PIN = "1234";
+  const TEACHER_PHONE = "201287762666";
+  const STORAGE_RECORDS_KEY = "smart_exam_nights_g5_records_v1";
+  const LETTERS = ["أ", "ب", "ج", "د"];
+
+  // Questions covering Grade 5 ICT Updated Curriculum (Axis 1 & Axis 2, excluding Active Explorer)
+  // Balanced correct answer indices across 0, 1, 2, 3
+  const STAGE1_CHESTS = [
+    {
+      chestName: "كنز الشبكات والأجهزة",
+      axis: "المحور الأول",
+      q: "أي من الأجهزة التالية يُستخدم لربط شبكة محلية (LAN) بالإنترنت وتوزيع الاتصال على الأجهزة؟",
+      options: [
+        "الطابعة الحرارية",
+        "الموجّه (Router)",
+        "الماسح الضوئي (Scanner)",
+        "ميكروفون التسجيل"
+      ],
+      correct: 1,
+      explain: "الموجّه (Router) يربط شبكتك المحلية بالإنترنت ويتيح الاتصال للأجهزة السلكية واللاسلكية."
+    },
+    {
+      chestName: "كنز الهوية والأمان",
+      axis: "المحور الأول",
+      q: "ما السلوك الأكثر أماناً عند إنشاء كلمة مرور لحسابك التعليمي؟",
+      options: [
+        "استخدام تاريخ ميلادك فقط",
+        "كتابة اسمك الأول متكرراً",
+        "الدمج بين حروف وأرقام ورموز مع تجنب المعلومات الشخصية",
+        "مشاركتها مع زملائك لتذكرها"
+      ],
+      correct: 2,
+      explain: "كلمة المرور القوية تجمع بين الحروف والأرقام والرموز ولا تعتمد على بيانات سهلة التخمين."
+    },
+    {
+      chestName: "كنز حقوق الملكية",
+      axis: "المحور الأول",
+      q: "إذا استعنت بصورة أو معلومة من موقع إلكتروني في مشروعك المدرسي، فما التصرف الصحيح؟",
+      options: [
+        "نسب العمل لنفسي دون إشارة",
+        "تغيير لون الصورة وادعاء ملكيتها",
+        "حذف اسم المؤلف من الصفحة",
+        "ذكر المصدر والإشارة لصاحب الحقوق"
+      ],
+      correct: 3,
+      explain: "احترام حقوق الملكية الفكرية يتطلب ذكر المصدر وعدم نسب أعمال الآخرين إلى نفسك."
+    },
+    {
+      chestName: "كنز الخدمات الرقمية",
+      axis: "المحور الثاني",
+      q: "ما الهدف الأساسي من منصات التعلم الرقمية وبنوك المعرفة الموثوقة؟",
+      options: [
+        "توفير محتوى تعليمي موثوق يدعم الفهم والبحث والمذاكرة",
+        "استبدال الكتاب المدرسي بالألعاب العشوائية فقط",
+        "عرض الإعلانات التجارية أثناء الحصص",
+        "إيقاف عمل المتصفح أثناء القراءة"
+      ],
+      correct: 0,
+      explain: "المنصات التعليمية الموثوقة توفر شروحات ومصادر منظمة تساعد الطالب على التعلم والبحث السليم."
+    },
+    {
+      chestName: "كنز التواصل الآمن",
+      axis: "المحور الثاني",
+      q: "عند التواصل عبر البريد الإلكتروني أو غرف الدردشة التعليمية، يُعدّ من آداب التواصل الرقمي:",
+      options: [
+        "كتابة رسائل غامضة بلا عنوان واضح",
+        "استخدام لغة مهذبة وواضحة ومراعاة خصوصية الآخرين",
+        "إرسال روابط مجهولة للجميع باستمرار",
+        "تجاهل قواعد اللياقة عند الاختلاف في الرأي"
+      ],
+      correct: 1,
+      explain: "التواصل الرقمي الإيجابي يعتمد على الوضوح والاحترام وحماية خصوصية الآخرين."
+    },
+    {
+      chestName: "كنز التحقق من المعلومة",
+      axis: "المحور الثاني",
+      q: "قبل الاعتماد على خبر أو معلومة قرأتها على الإنترنت، ما الخطوة الأفضل؟",
+      options: [
+        "نشرها فوراً لمجرد أنها لافتة للنظر",
+        "تصديقها لأنها مكتوبة بخط كبير",
+        "مقارنتها بمصادر موثوقة والتأكد من تاريخها وصحتها",
+        "تجاهل مصدرها تماماً"
+      ],
+      correct: 2,
+      explain: "التحقق من المعلومة عبر مصادر موثوقة يحميك من الشائعات والمعلومات المضللة."
+    }
+  ];
+
+  const STAGE2_QUESTIONS = [
+    {
+      axis: "المحور الأول",
+      q: "أي العبارات الآتية تصف (الواقع المعزز - Augmented Reality) بشكل صحيح؟",
+      options: [
+        "فصل الطالب تماماً عن العالم الحقيقي داخل نظارة مغلقة",
+        "إضافة عناصر افتراضية مثل الصور أو النماذج ثلاثية الأبعاد إلى بيئتك الواقعية",
+        "طباعة المستندات الورقية على ماكينة تصوير",
+        "حذف الملفات المؤقتة من القرص الصلب"
+      ],
+      correct: 1,
+      explain: "الواقع المعزز يدمج العناصر الرقمية التفاعلية مع البيئة الحقيقية التي يراها المستخدم."
+    },
+    {
+      axis: "المحور الثاني",
+      q: "ما فائدة استخدام الكلمات المفتاحية الدقيقة عند البحث في محركات البحث؟",
+      options: [
+        "زيادة النتائج العشوائية غير المرتبطة بالموضوع",
+        "تعطيل زر البحث في المتصفح",
+        "الوصول السريع إلى نتائج أكثر دقة وصلة بموضوع البحث",
+        "حذف سجل المتصفح تلقائياً"
+      ],
+      correct: 2,
+      explain: "اختيار كلمات مفتاحية محددة يضيّق نطاق البحث ويوصل إلى معلومات أدق وأقرب للهدف."
+    },
+    {
+      axis: "المحور الأول",
+      q: "ما الدور الذي تقوم به برمجيات مكافحة الفيروسات وتحديث النظام باستمرار؟",
+      options: [
+        "اكتشاف البرمجيات الضارة وسد الثغرات الأمنية لحماية الجهاز",
+        "تقليل سعة البطارية عمداً",
+        "إخفاء جميع الملفات المهمة عن صاحب الجهاز",
+        "منع فتح أي موقع تعليمي"
+      ],
+      correct: 0,
+      explain: "التحديثات الأمنية وبرامج الحماية تساعد في اكتشاف التهديدات وحماية البيانات."
+    },
+    {
+      axis: "المحور الثاني",
+      q: "أي مما يلي يُعدّ من خصائص المصدر الرقمي الموثوق؟",
+      options: [
+        "مليء بالأخطاء المتعمدة والروابط المشبوهة",
+        "مجهول الكاتب ويفتقر إلى الأدلة والمراجع",
+        "واضح الهوية والجهة المشرفة ويعتمد على معلومات دقيقة ومراجعة",
+        "يطلب بياناتك البنكية أو كلمة مرورك للدخول"
+      ],
+      correct: 2,
+      explain: "المصادر الموثوقة تتميز بوضوح الجهة أو المؤلف ودقة المعلومات وسلامة الروابط."
+    },
+    {
+      axis: "المحور الأول",
+      q: "ما الفرق الأساسي بين الشبكة السلكية والاتصال اللاسلكي (Wi-Fi)؟",
+      options: [
+        "الاتصال اللاسلكي لا يحتاج إلى أي جهاز شبكة نهائياً",
+        "الشبكة السلكية تستخدم كابلات لتوصيل البيانات بينما يعتمد Wi-Fi على موجات لاسلكية",
+        "الشبكة السلكية تعمل فقط خارج المنزل",
+        "لا يوجد أي فرق بينهما في طريقة نقل البيانات"
+      ],
+      correct: 1,
+      explain: "تعتمد الشبكات السلكية على الكابلات، بينما يعتمد Wi-Fi على الإشارات اللاسلكية لربط الأجهزة."
+    },
+    {
+      axis: "المحور الثاني",
+      q: "إذا أردت مشاركة ملف عرض تقديمي مع زميلك للعمل معاً في مشروع، فما الطريقة الأنسب؟",
+      options: [
+        "إرسال صورة ضبابية من بعيد للشاشة",
+        "استخدام مساحة تخزين سحابية أو منصة مشاركة ملفات بصلاحيات مناسبة",
+        "حذف النسخة الأصلية قبل الإرسال",
+        "طباعته ثم تمزيقه بعد القراءة"
+      ],
+      correct: 1,
+      explain: "المشاركة عبر المنصات السحابية تسهل التعاون وتبادل الملفات بأمان وسرعة."
+    }
+  ];
+
+  const STAGE3_QUESTIONS = [
+    {
+      axis: "المحور الثاني",
+      q: "عند إعداد بحث مدرسي عن 'الطاقة المتجددة'، أي خطوة تُعدّ الأفضل لتنظيم المعلومات؟",
+      options: [
+        "نسخ فقرات طويلة دون قراءتها أو فهمها",
+        "تحديد العناوين الفرعية وجمع معلومات موثوقة وتلخيصها بأسلوبك",
+        "الاعتماد على رأي واحد فقط دون مقارنة",
+        "خلط موضوعات لا علاقة لها بالبحث"
+      ],
+      correct: 1,
+      explain: "تنظيم البحث عبر عناوين واضحة وتلخيص المعلومات الموثوقة بأسلوبك يعكس فهماً حقيقياً."
+    },
+    {
+      axis: "المحور الأول",
+      q: "ما الإجراء الصحيح إذا واجهتك رسالة تحذير أو رابط غير مألوف أثناء التصفح؟",
+      options: [
+        "الضغط السريع على الرابط وإدخال بياناتك",
+        "إعادة إرساله لكل جهات الاتصال فوراً",
+        "عدم فتح الرابط وإبلاغ ولي الأمر أو المعلم",
+        "تجاهل أمان الجهاز وتركه مفتوحاً"
+      ],
+      correct: 2,
+      explain: "تجنب الروابط المشبوهة وإبلاغ الكبار أو المعلم يحميك من مخاطر التصيد والبرمجيات الضارة."
+    },
+    {
+      axis: "المحور الثاني",
+      q: "أي الأدوات التالية تساعدك على عرض الأفكار والبيانات بشكل بصري منظم وسهل الفهم؟",
+      options: [
+        "العروض التقديمية والرسوم البيانية التوضيحية",
+        "ملفات فارغة بلا عناوين",
+        "الرموز العشوائية غير المفهومة",
+        "إخفاء البيانات الأساسية"
+      ],
+      correct: 0,
+      explain: "العروض التقديمية والرسوم البيانية تجعل الأفكار والمقارنات أوضح وأسهل استيعاباً للجمهور."
+    },
+    {
+      axis: "المحور الأول",
+      q: "لماذا يُنصح بأخذ نسخة احتياطية (Backup) من ملفاتك المهمة؟",
+      options: [
+        "لاسترجاع الملفات في حال تعطل الجهاز أو فقدان البيانات عن طريق الخطأ",
+        "لإبطاء سرعة الجهاز بشكل دائم",
+        "لمنع قراءة الملفات في المستقبل",
+        "لاستبدال لوحة المفاتيح"
+      ],
+      correct: 0,
+      explain: "النسخ الاحتياطي يحفظ نسخة إضافية من ملفاتك المهمة لتفادي فقدانها عند حدوث أي مشكلة."
+    },
+    {
+      axis: "المحور الثاني",
+      q: "ما السلوك المسؤول عند نشر تعليق أو مشاركة رأي في منصة تعليمية؟",
+      options: [
+        "الالتزام بآداب الحوار والتركيز على الفائدة العلمية",
+        "السخرية من محاولات زملائك",
+        "نشر معلومات شخصية تخص الآخرين",
+        "الإكثار من الرسائل المزعجة"
+      ],
+      correct: 0,
+      explain: "المسؤولية الرقمية تعني أن تكون مشاركاتك محترمة ومفيدة وآمنة للجميع."
+    },
+    {
+      axis: "المحور الأول والثاني",
+      q: "أي عبارة تلخص المواطنة الرقمية السليمة للطالب في الصف الخامس الابتدائي؟",
+      options: [
+        "استخدام التكنولوجيا في أي وقت دون وعي أو أمان",
+        "الجمع بين المهارة التقنية والأمان الرقمي واحترام الحقوق والمسؤولية",
+        "الاكتفاء بالحفظ دون تطبيق أو تحقق",
+        "تجنب التعلم الرقمي تماماً"
+      ],
+      correct: 1,
+      explain: "المواطنة الرقمية تجمع بين الاستخدام الفعال للتقنية والأمان واحترام حقوق الآخرين ومسؤوليتك."
+    }
+  ];
+
+  // App State
+  const state = {
+    studentName: "",
+    activeStage: "home",
+    unlockedStage: "home",
+    currentChestIndex: 0,
+    stage1Answers: Array(STAGE1_CHESTS.length).fill(null),
+    stage2Index: 0,
+    stage2Answers: Array(STAGE2_QUESTIONS.length).fill(null),
+    stage3Index: 0,
+    stage3Answers: Array(STAGE3_QUESTIONS.length).fill(null),
+    recordSavedForSession: false,
+    completedDate: ""
+  };
+
+  // DOM Elements
+  const screens = {
+    home: document.getElementById("screen-home"),
+    stage1: document.getElementById("screen-stage1"),
+    stage2: document.getElementById("screen-stage2"),
+    stage3: document.getElementById("screen-stage3"),
+    stage4: document.getElementById("screen-stage4")
+  };
+
+  const stepButtons = Array.from(document.querySelectorAll(".step-btn"));
+  const stage4Btn = document.querySelector('.step-btn[data-stage="stage4"]');
+  const headerStudentBadge = document.getElementById("headerStudentBadge");
+  const startForm = document.getElementById("startForm");
+  const studentNameInput = document.getElementById("studentNameInput");
+  const nameError = document.getElementById("nameError");
+
+  const celebrationOverlay = document.getElementById("celebrationOverlay");
+  const celebrationToast = document.getElementById("celebrationToast");
+  const celebrationText = document.getElementById("celebrationText");
+
+  function triggerCelebration(customMessage) {
+    const messages = [
+      "🎉 أحسنت! إجابة صحيحة وموفقة!",
+      "🌟 رائع جداً! خطوة ممتازة نحو القمة!",
+      "✨ إجابة دقيقة! واصل تألقك يا بطل!",
+      "🎊 ممتاز! تركيزك عالٍ وإجابتك صحيحة!"
+    ];
+    celebrationText.textContent = customMessage || messages[Math.floor(Math.random() * messages.length)];
+
+    celebrationOverlay.innerHTML = "";
+    const colors = ["#ffd54f", "#26c6da", "#66bb6a", "#ff7043", "#ab47bc", "#42a5f5"];
+    const count = 34;
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement("span");
+      piece.className = "confetti-piece";
+      piece.style.left = Math.random() * 100 + "vw";
+      piece.style.backgroundColor = colors[i % colors.length];
+      piece.style.setProperty("--dur", (1.35 + Math.random() * 0.9).toFixed(2) + "s");
+      piece.style.setProperty("--drift", ((Math.random() - 0.5) * 180).toFixed(0) + "px");
+      piece.style.animationDelay = (Math.random() * 0.25).toFixed(2) + "s";
+      celebrationOverlay.appendChild(piece);
+    }
+
+    celebrationOverlay.classList.add("active");
+    celebrationToast.classList.add("show");
+
+    clearTimeout(triggerCelebration._toastTimer);
+    clearTimeout(triggerCelebration._overlayTimer);
+
+    triggerCelebration._toastTimer = setTimeout(() => {
+      celebrationToast.classList.remove("show");
+    }, 1700);
+
+    triggerCelebration._overlayTimer = setTimeout(() => {
+      celebrationOverlay.classList.remove("active");
+      celebrationOverlay.innerHTML = "";
+    }, 2200);
+  }
+
+  function isThreeWordName(name) {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    return parts.length >= 3;
+  }
+
+  function normalizeName(name) {
+    return name.trim().split(/\s+/).filter(Boolean).join(" ");
+  }
+
+  function stageRank(stage) {
+    const order = { home: 0, stage1: 1, stage2: 2, stage3: 3, stage4: 4 };
+    return order[stage] ?? 0;
+  }
+
+  function unlockStage(stage) {
+    if (stageRank(stage) > stageRank(state.unlockedStage)) {
+      state.unlockedStage = stage;
+    }
+    if (stage === "stage4") {
+      stage4Btn.style.display = "flex";
+    }
+    refreshStepper();
+  }
+
+  function goToStage(stage) {
+    if (stageRank(stage) > stageRank(state.unlockedStage)) {
+      return;
+    }
+    state.activeStage = stage;
+    Object.keys(screens).forEach((key) => {
+      screens[key].style.display = key === stage ? "block" : "none";
+    });
+    refreshStepper();
+
+    if (stage === "stage1") renderStage1();
+    if (stage === "stage2") renderStage2();
+    if (stage === "stage3") renderStage3();
+    if (stage === "stage4") renderStage4();
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function refreshStepper() {
+    const currentRank = stageRank(state.activeStage);
+    const maxUnlockedRank = stageRank(state.unlockedStage);
+
+    stepButtons.forEach((btn) => {
+      const target = btn.getAttribute("data-stage");
+      const targetRank = stageRank(target);
+
+      btn.classList.remove("active", "completed", "locked");
+
+      if (target === state.activeStage) {
+        btn.classList.add("active");
+        btn.disabled = false;
+      } else if (targetRank <= maxUnlockedRank) {
+        btn.disabled = false;
+        if (targetRank < currentRank || (target === "stage1" && isStage1Complete()) || (target === "stage2" && isStage2Complete()) || (target === "stage3" && isStage3Complete())) {
+          btn.classList.add("completed");
+        }
+      } else {
+        btn.classList.add("locked");
+        btn.disabled = true;
+      }
+    });
+  }
+
+  stepButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-stage");
+      goToStage(target);
+    });
+  });
+
+  // Home form submission
+  startForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = studentNameInput.value;
+    if (!isThreeWordName(raw)) {
+      nameError.textContent = "من فضلك اكتب اسمك الثلاثي كاملاً (٣ كلمات على الأقل: الاسم الأول والأوسط والأخير).";
+      studentNameInput.focus();
+      return;
+    }
+    nameError.textContent = "";
+    state.studentName = normalizeName(raw);
+    headerStudentBadge.innerHTML = `الطالب: <span>${escapeHtml(state.studentName)}</span>`;
+    unlockStage("stage1");
+    goToStage("stage1");
+  });
+
+  studentNameInput.addEventListener("input", () => {
+    if (isThreeWordName(studentNameInput.value)) {
+      nameError.textContent = "";
+    }
+  });
+
+  // Stage 1: Treasure Chests
+  function getStage1Score() {
+    return state.stage1Answers.reduce((acc, ans, idx) => acc + (ans === STAGE1_CHESTS[idx].correct ? 1 : 0), 0);
+  }
+
+  function isStage1Complete() {
+    return state.stage1Answers.every((ans) => ans !== null);
+  }
+
+  function findNextUnansweredChest(fromIdx) {
+    for (let i = fromIdx; i < STAGE1_CHESTS.length; i++) {
+      if (state.stage1Answers[i] === null) return i;
+    }
+    for (let i = 0; i < STAGE1_CHESTS.length; i++) {
+      if (state.stage1Answers[i] === null) return i;
+    }
+    return null;
+  }
+
+  function renderStage1() {
+    const score = getStage1Score();
+    document.getElementById("stage1ScoreBadge").textContent = `نقاط الكنز: ${score} / ${STAGE1_CHESTS.length}`;
+
+    const chestsGrid = document.getElementById("chestsGrid");
+    chestsGrid.innerHTML = "";
+
+    STAGE1_CHESTS.forEach((chest, idx) => {
+      const ans = state.stage1Answers[idx];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chest-card";
+
+      let icon = "🧰";
+      let statusText = "اضغط لفتح الكنز";
+
+      if (idx === state.currentChestIndex && ans === null) {
+        btn.classList.add("current-chest");
+      }
+
+      if (ans !== null) {
+        btn.disabled = true;
+        if (ans === chest.correct) {
+          btn.classList.add("opened-correct");
+          icon = "💎";
+          statusText = "مفتوح (+1)";
+        } else {
+          btn.classList.add("opened-wrong");
+          icon = "📦";
+          statusText = "تمت المحاولة (0)";
+        }
+      }
+
+      btn.innerHTML = `
+        <span class="chest-icon">${icon}</span>
+        <span class="chest-title">${escapeHtml(chest.chestName)}</span>
+        <span class="chest-status">${statusText}</span>
+      `;
+
+      btn.addEventListener("click", () => {
+        if (state.stage1Answers[idx] === null) {
+          state.currentChestIndex = idx;
+          renderStage1();
+        }
+      });
+
+      chestsGrid.appendChild(btn);
+    });
+
+    const qBox = document.getElementById("stage1QuestionBox");
+    const activeChestIdx = state.currentChestIndex;
+    const item = STAGE1_CHESTS[activeChestIdx];
+    const userAns = state.stage1Answers[activeChestIdx];
+    const answered = userAns !== null;
+    const isRight = answered && userAns === item.correct;
+
+    qBox.classList.toggle("win-glow", isRight);
+
+    let optionsHtml = "";
+    item.options.forEach((optText, optIdx) => {
+      let cls = "option-btn";
+      if (answered) {
+        if (optIdx === item.correct) cls += " correct";
+        else if (optIdx === userAns) cls += " wrong";
+        else cls += " dimmed";
+      }
+      optionsHtml += `
+        <button type="button" class="${cls}" data-opt="${optIdx}" ${answered ? "disabled" : ""}>
+          <span class="opt-letter">${LETTERS[optIdx]}</span>
+          <span>${escapeHtml(optText)}</span>
+        </button>
+      `;
+    });
+
+    const nextUnanswered = findNextUnansweredChest(activeChestIdx + 1);
+    const allDone = isStage1Complete();
+
+    let nextActionHtml = "";
+    if (allDone) {
+      nextActionHtml = `<button type="button" class="btn btn-gold" id="toStage2Btn">الانتقال إلى المرحلة ٢: اختبر معلوماتك ←</button>`;
+    } else if (nextUnanswered !== null) {
+      nextActionHtml = `<button type="button" class="btn btn-primary" id="nextChestBtn">الكنز التالي ←</button>`;
+    }
+
+    qBox.innerHTML = `
+      <div class="q-meta">
+        <span>🧰 ${escapeHtml(item.chestName)} (صندوق ${activeChestIdx + 1} من ${STAGE1_CHESTS.length})</span>
+        <span>${escapeHtml(item.axis)}</span>
+      </div>
+      <div class="q-text">${escapeHtml(item.q)}</div>
+      <div class="options-list">${optionsHtml}</div>
+      <div class="feedback-box ${answered ? "show " + (isRight ? "is-correct" : "is-wrong") : ""}">
+        <div>${answered ? (isRight ? "✅ إجابة صحيحة! أحسنت يا بطل." : "❌ إجابة غير صحيحة (محاولة واحدة فقط).") : ""}</div>
+        <div class="feedback-explain">${answered ? escapeHtml(item.explain) : ""}</div>
+      </div>
+      <div class="q-actions">
+        <span style="font-size:0.86rem; color:var(--muted); font-weight:700;">${answered ? "تم تسجيل محاولتك في هذا الصندوق" : "اختر إجابة واحدة فقط"}</span>
+        <div>${nextActionHtml}</div>
+      </div>
+    `;
+
+    if (!answered) {
+      qBox.querySelectorAll(".option-btn").forEach((optBtn) => {
+        optBtn.addEventListener("click", () => {
+          const chosen = Number(optBtn.getAttribute("data-opt"));
+          state.stage1Answers[activeChestIdx] = chosen;
+          const gotItRight = chosen === item.correct;
+          if (gotItRight) {
+            triggerCelebration("🎉 كنز رائع! إجابة صحيحة!");
+          }
+          renderStage1();
+          if (gotItRight) {
+            const upcoming = findNextUnansweredChest(activeChestIdx + 1);
+            if (upcoming !== null) {
+              setTimeout(() => {
+                if (state.activeStage === "stage1" && state.currentChestIndex === activeChestIdx) {
+                  state.currentChestIndex = upcoming;
+                  renderStage1();
+                }
+              }, 950);
+            }
+          }
+        });
+      });
+    }
+
+    const nextChestBtn = document.getElementById("nextChestBtn");
+    if (nextChestBtn) {
+      nextChestBtn.addEventListener("click", () => {
+        const upcoming = findNextUnansweredChest(activeChestIdx + 1);
+        if (upcoming !== null) {
+          state.currentChestIndex = upcoming;
+          renderStage1();
+        }
+      });
+    }
+
+    const toStage2Btn = document.getElementById("toStage2Btn");
+    if (toStage2Btn) {
+      toStage2Btn.addEventListener("click", () => {
+        unlockStage("stage2");
+        goToStage("stage2");
+      });
+    }
+  }
+
+  // Stage 2: Knowledge Check
+  function getStage2Score() {
+    return state.stage2Answers.reduce((acc, ans, idx) => acc + (ans === STAGE2_QUESTIONS[idx].correct ? 1 : 0), 0);
+  }
+
+  function isStage2Complete() {
+    return state.stage2Answers.every((ans) => ans !== null);
+  }
+
+  function renderStage2() {
+    const score = getStage2Score();
+    document.getElementById("stage2ScoreBadge").textContent = `الدرجة: ${score} / ${STAGE2_QUESTIONS.length}`;
+
+    const qIdx = state.stage2Index;
+    const item = STAGE2_QUESTIONS[qIdx];
+    const userAns = state.stage2Answers[qIdx];
+    const answered = userAns !== null;
+    const isRight = answered && userAns === item.correct;
+
+    const qBox = document.getElementById("stage2QuestionBox");
+    qBox.classList.toggle("win-glow", isRight);
+
+    let optionsHtml = "";
+    item.options.forEach((optText, optIdx) => {
+      let cls = "option-btn";
+      if (answered) {
+        if (optIdx === item.correct) cls += " correct";
+        else if (optIdx === userAns) cls += " wrong";
+        else cls += " dimmed";
+      }
+      optionsHtml += `
+        <button type="button" class="${cls}" data-opt="${optIdx}" ${answered ? "disabled" : ""}>
+          <span class="opt-letter">${LETTERS[optIdx]}</span>
+          <span>${escapeHtml(optText)}</span>
+        </button>
+      `;
+    });
+
+    const isLast = qIdx === STAGE2_QUESTIONS.length - 1;
+    let navHtml = "";
+    if (answered) {
+      if (!isLast) {
+        navHtml = `<button type="button" class="btn btn-primary" id="stage2NextBtn">السؤال التالي ←</button>`;
+      } else if (isStage2Complete()) {
+        navHtml = `<button type="button" class="btn btn-gold" id="toStage3Btn">الانتقال إلى المرحلة ٣: تحدي الامتحان ←</button>`;
+      }
+    }
+
+    qBox.innerHTML = `
+      <div class="q-meta">
+        <span>السؤال ${qIdx + 1} من ${STAGE2_QUESTIONS.length}</span>
+        <span>${escapeHtml(item.axis)}</span>
+      </div>
+      <div class="q-text">${escapeHtml(item.q)}</div>
+      <div class="options-list">${optionsHtml}</div>
+      <div class="feedback-box ${answered ? "show " + (isRight ? "is-correct" : "is-wrong") : ""}">
+        <div>${answered ? (isRight ? "✅ إجابة صحيحة! ممتاز." : "❌ إجابة غير صحيحة (محاولة واحدة فقط).") : ""}</div>
+        <div class="feedback-explain">${answered ? escapeHtml(item.explain) : ""}</div>
+      </div>
+      <div class="q-actions">
+        <span style="font-size:0.86rem; color:var(--muted); font-weight:700;">${answered ? "تم تسجيل إجابتك" : "اختر الإجابة الصحيحة (محاولة واحدة)"}</span>
+        <div>${navHtml}</div>
+      </div>
+    `;
+
+    if (!answered) {
+      qBox.querySelectorAll(".option-btn").forEach((optBtn) => {
+        optBtn.addEventListener("click", () => {
+          const chosen = Number(optBtn.getAttribute("data-opt"));
+          state.stage2Answers[qIdx] = chosen;
+          if (chosen === item.correct) {
+            triggerCelebration("🌟 أحسنت! إجابة صحيحة في اختبر معلوماتك!");
+          }
+          renderStage2();
+        });
+      });
+    }
+
+    const nextBtn = document.getElementById("stage2NextBtn");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (state.stage2Index < STAGE2_QUESTIONS.length - 1) {
+          state.stage2Index++;
+          renderStage2();
+        }
+      });
+    }
+
+    const toStage3Btn = document.getElementById("toStage3Btn");
+    if (toStage3Btn) {
+      toStage3Btn.addEventListener("click", () => {
+        unlockStage("stage3");
+        goToStage("stage3");
+      });
+    }
+  }
+
+  // Stage 3: Exam Challenge
+  function getStage3Score() {
+    return state.stage3Answers.reduce((acc, ans, idx) => acc + (ans === STAGE3_QUESTIONS[idx].correct ? 1 : 0), 0);
+  }
+
+  function isStage3Complete() {
+    return state.stage3Answers.every((ans) => ans !== null);
+  }
+
+  function renderStage3() {
+    const score = getStage3Score();
+    document.getElementById("stage3ScoreBadge").textContent = `الدرجة: ${score} / ${STAGE3_QUESTIONS.length}`;
+
+    const qIdx = state.stage3Index;
+    const item = STAGE3_QUESTIONS[qIdx];
+    const userAns = state.stage3Answers[qIdx];
+    const answered = userAns !== null;
+    const isRight = answered && userAns === item.correct;
+
+    const qBox = document.getElementById("stage3QuestionBox");
+    qBox.classList.toggle("win-glow", isRight);
+
+    let optionsHtml = "";
+    item.options.forEach((optText, optIdx) => {
+      let cls = "option-btn";
+      if (answered) {
+        if (optIdx === item.correct) cls += " correct";
+        else if (optIdx === userAns) cls += " wrong";
+        else cls += " dimmed";
+      }
+      optionsHtml += `
+        <button type="button" class="${cls}" data-opt="${optIdx}" ${answered ? "disabled" : ""}>
+          <span class="opt-letter">${LETTERS[optIdx]}</span>
+          <span>${escapeHtml(optText)}</span>
+        </button>
+      `;
+    });
+
+    const isLast = qIdx === STAGE3_QUESTIONS.length - 1;
+    let navHtml = "";
+    if (answered) {
+      if (!isLast) {
+        navHtml = `<button type="button" class="btn btn-primary" id="stage3NextBtn">السؤال التالي ←</button>`;
+      } else if (isStage3Complete()) {
+        navHtml = `<button type="button" class="btn btn-gold" id="toStage4Btn">🏅 استلام شهادة الإنجاز الآن ←</button>`;
+      }
+    }
+
+    qBox.innerHTML = `
+      <div class="q-meta">
+        <span>تحدي ${qIdx + 1} من ${STAGE3_QUESTIONS.length}</span>
+        <span>${escapeHtml(item.axis)}</span>
+      </div>
+      <div class="q-text">${escapeHtml(item.q)}</div>
+      <div class="options-list">${optionsHtml}</div>
+      <div class="feedback-box ${answered ? "show " + (isRight ? "is-correct" : "is-wrong") : ""}">
+        <div>${answered ? (isRight ? "✅ إجابة متميزة! أحسنت." : "❌ إجابة غير صحيحة (محاولة واحدة فقط).") : ""}</div>
+        <div class="feedback-explain">${answered ? escapeHtml(item.explain) : ""}</div>
+      </div>
+      <div class="q-actions">
+        <span style="font-size:0.86rem; color:var(--muted); font-weight:700;">${answered ? "تم تسجيل إجابتك في التحدي" : "اختر إجابة واحدة فقط"}</span>
+        <div>${navHtml}</div>
+      </div>
+    `;
+
+    if (!answered) {
+      qBox.querySelectorAll(".option-btn").forEach((optBtn) => {
+        optBtn.addEventListener("click", () => {
+          const chosen = Number(optBtn.getAttribute("data-opt"));
+          state.stage3Answers[qIdx] = chosen;
+          if (chosen === item.correct) {
+            triggerCelebration("🏆 إجابة ممتازة في تحدي الامتحان!");
+          }
+          renderStage3();
+        });
+      });
+    }
+
+    const nextBtn = document.getElementById("stage3NextBtn");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (state.stage3Index < STAGE3_QUESTIONS.length - 1) {
+          state.stage3Index++;
+          renderStage3();
+        }
+      });
+    }
+
+    const toStage4Btn = document.getElementById("toStage4Btn");
+    if (toStage4Btn) {
+      toStage4Btn.addEventListener("click", () => {
+        finalizeAndSaveRecord();
+        unlockStage("stage4");
+        goToStage("stage4");
+        triggerCelebration("🏅 ألف مبروك إتمام جميع المراحل بنجاح!");
+      });
+    }
+  }
+
+  // Stage 4: Certificate & Sharing
+  function getTotals() {
+    const s1 = getStage1Score();
+    const s2 = getStage2Score();
+    const s3 = getStage3Score();
+    const total = s1 + s2 + s3;
+    const maxTotal = STAGE1_CHESTS.length + STAGE2_QUESTIONS.length + STAGE3_QUESTIONS.length;
+    const pct = Math.round((total / maxTotal) * 100);
+    return { s1, s2, s3, total, maxTotal, pct };
+  }
+
+  function finalizeAndSaveRecord() {
+    if (state.recordSavedForSession) return;
+    const { s1, s2, s3, total, maxTotal, pct } = getTotals();
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("ar-EG");
+    const timeStr = now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    state.completedDate = `${dateStr} (${timeStr})`;
+
+    const records = loadRecords();
+    records.unshift({
+      studentName: state.studentName,
+      s1: `${s1}/${STAGE1_CHESTS.length}`,
+      s2: `${s2}/${STAGE2_QUESTIONS.length}`,
+      s3: `${s3}/${STAGE3_QUESTIONS.length}`,
+      total: `${total}/${maxTotal}`,
+      pct: `${pct}%`,
+      date: state.completedDate
+    });
+    localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+    state.recordSavedForSession = true;
+  }
+
+  function buildSummaryText() {
+    const { s1, s2, s3, total, maxTotal, pct } = getTotals();
+    const dateLabel = state.completedDate || new Date().toLocaleDateString("ar-EG");
+    return [
+      "نتيجة مراجعة: ليالي الامتحان الذكية",
+      "المادة: تكنولوجيا المعلومات والاتصالات (الصف الخامس الابتدائي)",
+      `الطالب: ${state.studentName}`,
+      `صندوق الكنز: ${s1} / ${STAGE1_CHESTS.length}`,
+      `اختبر معلوماتك: ${s2} / ${STAGE2_QUESTIONS.length}`,
+      `تحدي الامتحان: ${s3} / ${STAGE3_QUESTIONS.length}`,
+      `الدرجة الكلية: ${total} / ${maxTotal} (${pct}%)`,
+      `التاريخ: ${dateLabel}`
+    ].join("
+");
+  }
+
+  function renderStage4() {
+    const { total, maxTotal, pct } = getTotals();
+    document.getElementById("certStudentName").textContent = state.studentName;
+    document.getElementById("certTotalScore").textContent = `${total} / ${maxTotal}`;
+    document.getElementById("certPercentage").textContent = `${pct}%`;
+    document.getElementById("certDate").textContent = state.completedDate || new Date().toLocaleDateString("ar-EG");
+
+    let praise = "أداء مشرف ومثابرة واضحة في مراجعة المحور الأول والثاني، نتمنى لك دوام التفوق والنجاح.";
+    if (pct >= 85) {
+      praise = "تفوق باهر وإتقان متميز لمفاهيم تكنولوجيا المعلومات والاتصالات، أحسنت وبارك الله في اجتهادك.";
+    } else if (pct >= 65) {
+      praise = "نتيجة جيدة جداً تعكس فهماً طيباً للمنهج، ومع قليل من التركيز الإضافي ستصل للقمة بإذن الله.";
+    }
+    document.getElementById("certSummaryText").textContent = praise;
+
+    const summaryText = buildSummaryText();
+    document.getElementById("resultSummaryPreview").textContent = summaryText;
+
+    const waUrl = `https://wa.me/${TEACHER_PHONE}?text=${encodeURIComponent(summaryText)}`;
+    document.getElementById("whatsappSendBtn").setAttribute("href", waUrl);
+  }
+
+  document.getElementById("copySummaryBtn").addEventListener("click", async () => {
+    const text = buildSummaryText();
+    const feedback = document.getElementById("copyFeedback");
+    try {
+      await navigator.clipboard.writeText(text);
+      feedback.textContent = "✅ تم نسخ نص النتيجة بنجاح، يمكنك لصقه وإرساله على واتساب.";
+    } catch (_) {
+      feedback.textContent = "يمكنك تحديد النص بالأعلى ونسخه يدوياً.";
+    }
+  });
+
+  document.getElementById("printCertBtn").addEventListener("click", () => {
+    window.print();
+  });
+
+  document.getElementById("restartExamBtn").addEventListener("click", () => {
+    state.studentName = "";
+    state.activeStage = "home";
+    state.unlockedStage = "home";
+    state.currentChestIndex = 0;
+    state.stage1Answers = Array(STAGE1_CHESTS.length).fill(null);
+    state.stage2Index = 0;
+    state.stage2Answers = Array(STAGE2_QUESTIONS.length).fill(null);
+    state.stage3Index = 0;
+    state.stage3Answers = Array(STAGE3_QUESTIONS.length).fill(null);
+    state.recordSavedForSession = false;
+    state.completedDate = "";
+
+    studentNameInput.value = "";
+    nameError.textContent = "";
+    headerStudentBadge.innerHTML = `الطالب: <span>لم يُدخل بعد</span>`;
+    stage4Btn.style.display = "none";
+    goToStage("home");
+  });
+
+  // Teacher Dashboard Modal
+  const teacherModal = document.getElementById("teacherModal");
+  const openTeacherBtn = document.getElementById("openTeacherBtn");
+  const closeTeacherBtn = document.getElementById("closeTeacherBtn");
+  const teacherPinInput = document.getElementById("teacherPinInput");
+  const verifyPinBtn = document.getElementById("verifyPinBtn");
+  const pinError = document.getElementById("pinError");
+  const teacherAuthBox = document.getElementById("teacherAuthBox");
+  const teacherPanelBox = document.getElementById("teacherPanelBox");
+
+  openTeacherBtn.addEventListener("click", () => {
+    teacherModal.classList.add("open");
+    teacherPinInput.value = "";
+    pinError.textContent = "";
+    teacherAuthBox.style.display = "block";
+    teacherPanelBox.style.display = "none";
+    setTimeout(() => teacherPinInput.focus(), 80);
+  });
+
+  closeTeacherBtn.addEventListener("click", () => {
+    teacherModal.classList.remove("open");
+  });
+
+  teacherModal.addEventListener("click", (e) => {
+    if (e.target === teacherModal) {
+      teacherModal.classList.remove("open");
+    }
+  });
+
+  function checkPin() {
+    if (teacherPinInput.value.trim() === TEACHER_PIN) {
+      pinError.textContent = "";
+      teacherAuthBox.style.display = "none";
+      teacherPanelBox.style.display = "block";
+      renderRecordsTable();
+    } else {
+      pinError.textContent = "رمز الدخول غير صحيح.";
+    }
+  }
+
+  verifyPinBtn.addEventListener("click", checkPin);
+  teacherPinInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") checkPin();
+  });
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function renderRecordsTable() {
+    const records = loadRecords();
+    document.getElementById("recordsCountLabel").textContent = records.length;
+    const tbody = document.getElementById("recordsTableBody");
+    tbody.innerHTML = "";
+
+    if (records.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد سجلات محفوظة حالياً.</td></tr>`;
+      return;
+    }
+
+    records.forEach((rec, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td><strong>${escapeHtml(rec.studentName)}</strong></td>
+        <td>${escapeHtml(rec.s1)}</td>
+        <td>${escapeHtml(rec.s2)}</td>
+        <td>${escapeHtml(rec.s3)}</td>
+        <td><strong>${escapeHtml(rec.total)} (${escapeHtml(rec.pct)})</strong></td>
+        <td>${escapeHtml(rec.date)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const records = loadRecords();
+    const headers = ["الاسم الثلاثي", "صندوق الكنز", "اختبر معلوماتك", "تحدي الامتحان", "المجموع", "النسبة", "التاريخ"];
+    const rows = records.map((r) => [r.studentName, r.s1, r.s2, r.s3, r.total, r.pct, r.date]);
+    const csvLines = [headers, ...rows].map((row) =>
+      row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")
+    );
+    const blob = new Blob(["﻿" + csvLines.join("
+")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "نتائج_ليالي_الامتحان_الصف_الخامس.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("clearRecordsBtn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_RECORDS_KEY);
+    renderRecordsTable();
+  });
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  refreshStepper();
+})();
+</script>
+</body>
+</html>
