@@ -868,7 +868,7 @@
     font-weight: 800;
   }
 
-  /* Royal Indigo & Gold Branding Bar (Every Question, Certificate & Page Footer) */
+  /* Royal Indigo & Gold Branding Bar */
   .branding-bar {
     background: linear-gradient(135deg, var(--royal-dark), var(--royal));
     color: #fff;
@@ -1011,7 +1011,7 @@
         <p>مراجعة تفاعلية ذكية وشاملة لمنهج تكنولوجيا المعلومات والاتصالات للصف الخامس الابتدائي (المحور الأول والمحور الثاني بدون درس المستكشف النشط). ابدأ بكتابة اسمك الثلاثي ثم انطلق عبر المراحل لتحصل على شهادة الإنجاز.</p>
       </div>
 
-      <form id="startForm" novalidate>
+      <div id="startBox">
         <div class="form-group">
           <label for="studentNameInput">اكتب اسمك الثلاثي كاملاً للبدء (٣ كلمات على الأقل):</label>
           <input
@@ -1043,8 +1043,8 @@
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary">🚀 ابدأ رحلة المراجعة الآن</button>
-      </form>
+        <button type="button" class="btn btn-primary" id="startJourneyBtn">🚀 ابدأ رحلة المراجعة الآن</button>
+      </div>
 
       <div class="branding-bar in-card">
         <div>
@@ -1242,11 +1242,9 @@
 (function () {
   const TEACHER_PIN = "1234";
   const TEACHER_PHONE = "201287762666";
-  const STORAGE_RECORDS_KEY = "smart_exam_nights_g5_records_v1";
+  const STORAGE_RECORDS_KEY = "smart_exam_nights_g5_records_v2";
   const LETTERS = ["أ", "ب", "ج", "د"];
 
-  // Questions covering Grade 5 ICT Updated Curriculum (Axis 1 & Axis 2, excluding Active Explorer)
-  // Balanced correct answer indices across 0, 1, 2, 3
   const STAGE1_CHESTS = [
     {
       chestName: "كنز الشبكات والأجهزة",
@@ -1505,7 +1503,7 @@
   const stepButtons = Array.from(document.querySelectorAll(".step-btn"));
   const stage4Btn = document.querySelector('.step-btn[data-stage="stage4"]');
   const headerStudentBadge = document.getElementById("headerStudentBadge");
-  const startForm = document.getElementById("startForm");
+  const startJourneyBtn = document.getElementById("startJourneyBtn");
   const studentNameInput = document.getElementById("studentNameInput");
   const nameError = document.getElementById("nameError");
 
@@ -1542,11 +1540,11 @@
     clearTimeout(triggerCelebration._toastTimer);
     clearTimeout(triggerCelebration._overlayTimer);
 
-    triggerCelebration._toastTimer = setTimeout(() => {
+    triggerCelebration._toastTimer = setTimeout(function () {
       celebrationToast.classList.remove("show");
     }, 1700);
 
-    triggerCelebration._overlayTimer = setTimeout(() => {
+    triggerCelebration._overlayTimer = setTimeout(function () {
       celebrationOverlay.classList.remove("active");
       celebrationOverlay.innerHTML = "";
     }, 2200);
@@ -1563,7 +1561,7 @@
 
   function stageRank(stage) {
     const order = { home: 0, stage1: 1, stage2: 2, stage3: 3, stage4: 4 };
-    return order[stage] ?? 0;
+    return order[stage] !== undefined ? order[stage] : 0;
   }
 
   function unlockStage(stage) {
@@ -1581,7 +1579,7 @@
       return;
     }
     state.activeStage = stage;
-    Object.keys(screens).forEach((key) => {
+    Object.keys(screens).forEach(function (key) {
       screens[key].style.display = key === stage ? "block" : "none";
     });
     refreshStepper();
@@ -1598,7 +1596,7 @@
     const currentRank = stageRank(state.activeStage);
     const maxUnlockedRank = stageRank(state.unlockedStage);
 
-    stepButtons.forEach((btn) => {
+    stepButtons.forEach(function (btn) {
       const target = btn.getAttribute("data-stage");
       const targetRank = stageRank(target);
 
@@ -1609,7 +1607,12 @@
         btn.disabled = false;
       } else if (targetRank <= maxUnlockedRank) {
         btn.disabled = false;
-        if (targetRank < currentRank || (target === "stage1" && isStage1Complete()) || (target === "stage2" && isStage2Complete()) || (target === "stage3" && isStage3Complete())) {
+        if (
+          targetRank < currentRank ||
+          (target === "stage1" && isStage1Complete()) ||
+          (target === "stage2" && isStage2Complete()) ||
+          (target === "stage3" && isStage3Complete())
+        ) {
           btn.classList.add("completed");
         }
       } else {
@@ -1619,16 +1622,14 @@
     });
   }
 
-  stepButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
+  stepButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
       const target = btn.getAttribute("data-stage");
       goToStage(target);
     });
   });
 
-  // Home form submission
-  startForm.addEventListener("submit", (e) => {
-    e.preventDefault();
+  function handleStartJourney() {
     const raw = studentNameInput.value;
     if (!isThreeWordName(raw)) {
       nameError.textContent = "من فضلك اكتب اسمك الثلاثي كاملاً (٣ كلمات على الأقل: الاسم الأول والأوسط والأخير).";
@@ -1637,12 +1638,21 @@
     }
     nameError.textContent = "";
     state.studentName = normalizeName(raw);
-    headerStudentBadge.innerHTML = `الطالب: <span>${escapeHtml(state.studentName)}</span>`;
+    headerStudentBadge.innerHTML = "الطالب: <span>" + escapeHtml(state.studentName) + "</span>";
     unlockStage("stage1");
     goToStage("stage1");
+  }
+
+  startJourneyBtn.addEventListener("click", handleStartJourney);
+
+  studentNameInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleStartJourney();
+    }
   });
 
-  studentNameInput.addEventListener("input", () => {
+  studentNameInput.addEventListener("input", function () {
     if (isThreeWordName(studentNameInput.value)) {
       nameError.textContent = "";
     }
@@ -1650,11 +1660,15 @@
 
   // Stage 1: Treasure Chests
   function getStage1Score() {
-    return state.stage1Answers.reduce((acc, ans, idx) => acc + (ans === STAGE1_CHESTS[idx].correct ? 1 : 0), 0);
+    return state.stage1Answers.reduce(function (acc, ans, idx) {
+      return acc + (ans === STAGE1_CHESTS[idx].correct ? 1 : 0);
+    }, 0);
   }
 
   function isStage1Complete() {
-    return state.stage1Answers.every((ans) => ans !== null);
+    return state.stage1Answers.every(function (ans) {
+      return ans !== null;
+    });
   }
 
   function findNextUnansweredChest(fromIdx) {
@@ -1669,12 +1683,12 @@
 
   function renderStage1() {
     const score = getStage1Score();
-    document.getElementById("stage1ScoreBadge").textContent = `نقاط الكنز: ${score} / ${STAGE1_CHESTS.length}`;
+    document.getElementById("stage1ScoreBadge").textContent = "نقاط الكنز: " + score + " / " + STAGE1_CHESTS.length;
 
     const chestsGrid = document.getElementById("chestsGrid");
     chestsGrid.innerHTML = "";
 
-    STAGE1_CHESTS.forEach((chest, idx) => {
+    STAGE1_CHESTS.forEach(function (chest, idx) {
       const ans = state.stage1Answers[idx];
       const btn = document.createElement("button");
       btn.type = "button";
@@ -1700,13 +1714,12 @@
         }
       }
 
-      btn.innerHTML = `
-        <span class="chest-icon">${icon}</span>
-        <span class="chest-title">${escapeHtml(chest.chestName)}</span>
-        <span class="chest-status">${statusText}</span>
-      `;
+      btn.innerHTML =
+        '<span class="chest-icon">' + icon + "</span>" +
+        '<span class="chest-title">' + escapeHtml(chest.chestName) + "</span>" +
+        '<span class="chest-status">' + statusText + "</span>";
 
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", function () {
         if (state.stage1Answers[idx] === null) {
           state.currentChestIndex = idx;
           renderStage1();
@@ -1726,19 +1739,18 @@
     qBox.classList.toggle("win-glow", isRight);
 
     let optionsHtml = "";
-    item.options.forEach((optText, optIdx) => {
+    item.options.forEach(function (optText, optIdx) {
       let cls = "option-btn";
       if (answered) {
         if (optIdx === item.correct) cls += " correct";
         else if (optIdx === userAns) cls += " wrong";
         else cls += " dimmed";
       }
-      optionsHtml += `
-        <button type="button" class="${cls}" data-opt="${optIdx}" ${answered ? "disabled" : ""}>
-          <span class="opt-letter">${LETTERS[optIdx]}</span>
-          <span>${escapeHtml(optText)}</span>
-        </button>
-      `;
+      optionsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + optIdx + '" ' + (answered ? "disabled" : "") + ">" +
+        '<span class="opt-letter">' + LETTERS[optIdx] + "</span>" +
+        "<span>" + escapeHtml(optText) + "</span>" +
+        "</button>";
     });
 
     const nextUnanswered = findNextUnansweredChest(activeChestIdx + 1);
@@ -1746,31 +1758,32 @@
 
     let nextActionHtml = "";
     if (allDone) {
-      nextActionHtml = `<button type="button" class="btn btn-gold" id="toStage2Btn">الانتقال إلى المرحلة ٢: اختبر معلوماتك ←</button>`;
+      nextActionHtml = '<button type="button" class="btn btn-gold" id="toStage2Btn">الانتقال إلى المرحلة ٢: اختبر معلوماتك ←</button>';
     } else if (nextUnanswered !== null) {
-      nextActionHtml = `<button type="button" class="btn btn-primary" id="nextChestBtn">الكنز التالي ←</button>`;
+      nextActionHtml = '<button type="button" class="btn btn-primary" id="nextChestBtn">الكنز التالي ←</button>';
     }
 
-    qBox.innerHTML = `
-      <div class="q-meta">
-        <span>🧰 ${escapeHtml(item.chestName)} (صندوق ${activeChestIdx + 1} من ${STAGE1_CHESTS.length})</span>
-        <span>${escapeHtml(item.axis)}</span>
-      </div>
-      <div class="q-text">${escapeHtml(item.q)}</div>
-      <div class="options-list">${optionsHtml}</div>
-      <div class="feedback-box ${answered ? "show " + (isRight ? "is-correct" : "is-wrong") : ""}">
-        <div>${answered ? (isRight ? "✅ إجابة صحيحة! أحسنت يا بطل." : "❌ إجابة غير صحيحة (محاولة واحدة فقط).") : ""}</div>
-        <div class="feedback-explain">${answered ? escapeHtml(item.explain) : ""}</div>
-      </div>
-      <div class="q-actions">
-        <span style="font-size:0.86rem; color:var(--muted); font-weight:700;">${answered ? "تم تسجيل محاولتك في هذا الصندوق" : "اختر إجابة واحدة فقط"}</span>
-        <div>${nextActionHtml}</div>
-      </div>
-    `;
+    qBox.innerHTML =
+      '<div class="q-meta">' +
+      "<span>🧰 " + escapeHtml(item.chestName) + " (صندوق " + (activeChestIdx + 1) + " من " + STAGE1_CHESTS.length + ")</span>" +
+      "<span>" + escapeHtml(item.axis) + "</span>" +
+      "</div>" +
+      '<div class="q-text">' + escapeHtml(item.q) + "</div>" +
+      '<div class="options-list">' + optionsHtml + "</div>" +
+      '<div class="feedback-box ' + (answered ? "show " + (isRight ? "is-correct" : "is-wrong") : "") + '">' +
+      "<div>" + (answered ? (isRight ? "✅ إجابة صحيحة! أحسنت يا بطل." : "❌ إجابة غير صحيحة (محاولة واحدة فقط).") : "") + "</div>" +
+      '<div class="feedback-explain">' + (answered ? escapeHtml(item.explain) : "") + "</div>" +
+      "</div>" +
+      '<div class="q-actions">' +
+      '<span style="font-size:0.86rem; color:var(--muted); font-weight:700;">' +
+      (answered ? "تم تسجيل محاولتك في هذا الصندوق" : "اختر إجابة واحدة فقط") +
+      "</span>" +
+      "<div>" + nextActionHtml + "</div>" +
+      "</div>";
 
     if (!answered) {
-      qBox.querySelectorAll(".option-btn").forEach((optBtn) => {
-        optBtn.addEventListener("click", () => {
+      qBox.querySelectorAll(".option-btn").forEach(function (optBtn) {
+        optBtn.addEventListener("click", function () {
           const chosen = Number(optBtn.getAttribute("data-opt"));
           state.stage1Answers[activeChestIdx] = chosen;
           const gotItRight = chosen === item.correct;
@@ -1781,7 +1794,7 @@
           if (gotItRight) {
             const upcoming = findNextUnansweredChest(activeChestIdx + 1);
             if (upcoming !== null) {
-              setTimeout(() => {
+              setTimeout(function () {
                 if (state.activeStage === "stage1" && state.currentChestIndex === activeChestIdx) {
                   state.currentChestIndex = upcoming;
                   renderStage1();
@@ -1795,7 +1808,7 @@
 
     const nextChestBtn = document.getElementById("nextChestBtn");
     if (nextChestBtn) {
-      nextChestBtn.addEventListener("click", () => {
+      nextChestBtn.addEventListener("click", function () {
         const upcoming = findNextUnansweredChest(activeChestIdx + 1);
         if (upcoming !== null) {
           state.currentChestIndex = upcoming;
@@ -1806,7 +1819,7 @@
 
     const toStage2Btn = document.getElementById("toStage2Btn");
     if (toStage2Btn) {
-      toStage2Btn.addEventListener("click", () => {
+      toStage2Btn.addEventListener("click", function () {
         unlockStage("stage2");
         goToStage("stage2");
       });
@@ -1815,16 +1828,20 @@
 
   // Stage 2: Knowledge Check
   function getStage2Score() {
-    return state.stage2Answers.reduce((acc, ans, idx) => acc + (ans === STAGE2_QUESTIONS[idx].correct ? 1 : 0), 0);
+    return state.stage2Answers.reduce(function (acc, ans, idx) {
+      return acc + (ans === STAGE2_QUESTIONS[idx].correct ? 1 : 0);
+    }, 0);
   }
 
   function isStage2Complete() {
-    return state.stage2Answers.every((ans) => ans !== null);
+    return state.stage2Answers.every(function (ans) {
+      return ans !== null;
+    });
   }
 
   function renderStage2() {
     const score = getStage2Score();
-    document.getElementById("stage2ScoreBadge").textContent = `الدرجة: ${score} / ${STAGE2_QUESTIONS.length}`;
+    document.getElementById("stage2ScoreBadge").textContent = "الدرجة: " + score + " / " + STAGE2_QUESTIONS.length;
 
     const qIdx = state.stage2Index;
     const item = STAGE2_QUESTIONS[qIdx];
@@ -1836,51 +1853,51 @@
     qBox.classList.toggle("win-glow", isRight);
 
     let optionsHtml = "";
-    item.options.forEach((optText, optIdx) => {
+    item.options.forEach(function (optText, optIdx) {
       let cls = "option-btn";
       if (answered) {
         if (optIdx === item.correct) cls += " correct";
         else if (optIdx === userAns) cls += " wrong";
         else cls += " dimmed";
       }
-      optionsHtml += `
-        <button type="button" class="${cls}" data-opt="${optIdx}" ${answered ? "disabled" : ""}>
-          <span class="opt-letter">${LETTERS[optIdx]}</span>
-          <span>${escapeHtml(optText)}</span>
-        </button>
-      `;
+      optionsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + optIdx + '" ' + (answered ? "disabled" : "") + ">" +
+        '<span class="opt-letter">' + LETTERS[optIdx] + "</span>" +
+        "<span>" + escapeHtml(optText) + "</span>" +
+        "</button>";
     });
 
     const isLast = qIdx === STAGE2_QUESTIONS.length - 1;
     let navHtml = "";
     if (answered) {
       if (!isLast) {
-        navHtml = `<button type="button" class="btn btn-primary" id="stage2NextBtn">السؤال التالي ←</button>`;
+        navHtml = '<button type="button" class="btn btn-primary" id="stage2NextBtn">السؤال التالي ←</button>';
       } else if (isStage2Complete()) {
-        navHtml = `<button type="button" class="btn btn-gold" id="toStage3Btn">الانتقال إلى المرحلة ٣: تحدي الامتحان ←</button>`;
+        navHtml = '<button type="button" class="btn btn-gold" id="toStage3Btn">الانتقال إلى المرحلة ٣: تحدي الامتحان ←</button>';
       }
     }
 
-    qBox.innerHTML = `
-      <div class="q-meta">
-        <span>السؤال ${qIdx + 1} من ${STAGE2_QUESTIONS.length}</span>
-        <span>${escapeHtml(item.axis)}</span>
-      </div>
-      <div class="q-text">${escapeHtml(item.q)}</div>
-      <div class="options-list">${optionsHtml}</div>
-      <div class="feedback-box ${answered ? "show " + (isRight ? "is-correct" : "is-wrong") : ""}">
-        <div>${answered ? (isRight ? "✅ إجابة صحيحة! ممتاز." : "❌ إجابة غير صحيحة (محاولة واحدة فقط).") : ""}</div>
-        <div class="feedback-explain">${answered ? escapeHtml(item.explain) : ""}</div>
-      </div>
-      <div class="q-actions">
-        <span style="font-size:0.86rem; color:var(--muted); font-weight:700;">${answered ? "تم تسجيل إجابتك" : "اختر الإجابة الصحيحة (محاولة واحدة)"}</span>
-        <div>${navHtml}</div>
-      </div>
-    `;
+    qBox.innerHTML =
+      '<div class="q-meta">' +
+      "<span>السؤال " + (qIdx + 1) + " من " + STAGE2_QUESTIONS.length + "</span>" +
+      "<span>" + escapeHtml(item.axis) + "</span>" +
+      "</div>" +
+      '<div class="q-text">' + escapeHtml(item.q) + "</div>" +
+      '<div class="options-list">' + optionsHtml + "</div>" +
+      '<div class="feedback-box ' + (answered ? "show " + (isRight ? "is-correct" : "is-wrong") : "") + '">' +
+      "<div>" + (answered ? (isRight ? "✅ إجابة صحيحة! ممتاز." : "❌ إجابة غير صحيحة (محاولة واحدة فقط).") : "") + "</div>" +
+      '<div class="feedback-explain">' + (answered ? escapeHtml(item.explain) : "") + "</div>" +
+      "</div>" +
+      '<div class="q-actions">' +
+      '<span style="font-size:0.86rem; color:var(--muted); font-weight:700;">' +
+      (answered ? "تم تسجيل إجابتك" : "اختر الإجابة الصحيحة (محاولة واحدة)") +
+      "</span>" +
+      "<div>" + navHtml + "</div>" +
+      "</div>";
 
     if (!answered) {
-      qBox.querySelectorAll(".option-btn").forEach((optBtn) => {
-        optBtn.addEventListener("click", () => {
+      qBox.querySelectorAll(".option-btn").forEach(function (optBtn) {
+        optBtn.addEventListener("click", function () {
           const chosen = Number(optBtn.getAttribute("data-opt"));
           state.stage2Answers[qIdx] = chosen;
           if (chosen === item.correct) {
@@ -1893,7 +1910,7 @@
 
     const nextBtn = document.getElementById("stage2NextBtn");
     if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
+      nextBtn.addEventListener("click", function () {
         if (state.stage2Index < STAGE2_QUESTIONS.length - 1) {
           state.stage2Index++;
           renderStage2();
@@ -1903,7 +1920,7 @@
 
     const toStage3Btn = document.getElementById("toStage3Btn");
     if (toStage3Btn) {
-      toStage3Btn.addEventListener("click", () => {
+      toStage3Btn.addEventListener("click", function () {
         unlockStage("stage3");
         goToStage("stage3");
       });
@@ -1912,16 +1929,20 @@
 
   // Stage 3: Exam Challenge
   function getStage3Score() {
-    return state.stage3Answers.reduce((acc, ans, idx) => acc + (ans === STAGE3_QUESTIONS[idx].correct ? 1 : 0), 0);
+    return state.stage3Answers.reduce(function (acc, ans, idx) {
+      return acc + (ans === STAGE3_QUESTIONS[idx].correct ? 1 : 0);
+    }, 0);
   }
 
   function isStage3Complete() {
-    return state.stage3Answers.every((ans) => ans !== null);
+    return state.stage3Answers.every(function (ans) {
+      return ans !== null;
+    });
   }
 
   function renderStage3() {
     const score = getStage3Score();
-    document.getElementById("stage3ScoreBadge").textContent = `الدرجة: ${score} / ${STAGE3_QUESTIONS.length}`;
+    document.getElementById("stage3ScoreBadge").textContent = "الدرجة: " + score + " / " + STAGE3_QUESTIONS.length;
 
     const qIdx = state.stage3Index;
     const item = STAGE3_QUESTIONS[qIdx];
@@ -1933,51 +1954,51 @@
     qBox.classList.toggle("win-glow", isRight);
 
     let optionsHtml = "";
-    item.options.forEach((optText, optIdx) => {
+    item.options.forEach(function (optText, optIdx) {
       let cls = "option-btn";
       if (answered) {
         if (optIdx === item.correct) cls += " correct";
         else if (optIdx === userAns) cls += " wrong";
         else cls += " dimmed";
       }
-      optionsHtml += `
-        <button type="button" class="${cls}" data-opt="${optIdx}" ${answered ? "disabled" : ""}>
-          <span class="opt-letter">${LETTERS[optIdx]}</span>
-          <span>${escapeHtml(optText)}</span>
-        </button>
-      `;
+      optionsHtml +=
+        '<button type="button" class="' + cls + '" data-opt="' + optIdx + '" ' + (answered ? "disabled" : "") + ">" +
+        '<span class="opt-letter">' + LETTERS[optIdx] + "</span>" +
+        "<span>" + escapeHtml(optText) + "</span>" +
+        "</button>";
     });
 
     const isLast = qIdx === STAGE3_QUESTIONS.length - 1;
     let navHtml = "";
     if (answered) {
       if (!isLast) {
-        navHtml = `<button type="button" class="btn btn-primary" id="stage3NextBtn">السؤال التالي ←</button>`;
+        navHtml = '<button type="button" class="btn btn-primary" id="stage3NextBtn">السؤال التالي ←</button>';
       } else if (isStage3Complete()) {
-        navHtml = `<button type="button" class="btn btn-gold" id="toStage4Btn">🏅 استلام شهادة الإنجاز الآن ←</button>`;
+        navHtml = '<button type="button" class="btn btn-gold" id="toStage4Btn">🏅 استلام شهادة الإنجاز الآن ←</button>';
       }
     }
 
-    qBox.innerHTML = `
-      <div class="q-meta">
-        <span>تحدي ${qIdx + 1} من ${STAGE3_QUESTIONS.length}</span>
-        <span>${escapeHtml(item.axis)}</span>
-      </div>
-      <div class="q-text">${escapeHtml(item.q)}</div>
-      <div class="options-list">${optionsHtml}</div>
-      <div class="feedback-box ${answered ? "show " + (isRight ? "is-correct" : "is-wrong") : ""}">
-        <div>${answered ? (isRight ? "✅ إجابة متميزة! أحسنت." : "❌ إجابة غير صحيحة (محاولة واحدة فقط).") : ""}</div>
-        <div class="feedback-explain">${answered ? escapeHtml(item.explain) : ""}</div>
-      </div>
-      <div class="q-actions">
-        <span style="font-size:0.86rem; color:var(--muted); font-weight:700;">${answered ? "تم تسجيل إجابتك في التحدي" : "اختر إجابة واحدة فقط"}</span>
-        <div>${navHtml}</div>
-      </div>
-    `;
+    qBox.innerHTML =
+      '<div class="q-meta">' +
+      "<span>تحدي " + (qIdx + 1) + " من " + STAGE3_QUESTIONS.length + "</span>" +
+      "<span>" + escapeHtml(item.axis) + "</span>" +
+      "</div>" +
+      '<div class="q-text">' + escapeHtml(item.q) + "</div>" +
+      '<div class="options-list">' + optionsHtml + "</div>" +
+      '<div class="feedback-box ' + (answered ? "show " + (isRight ? "is-correct" : "is-wrong") : "") + '">' +
+      "<div>" + (answered ? (isRight ? "✅ إجابة متميزة! أحسنت." : "❌ إجابة غير صحيحة (محاولة واحدة فقط).") : "") + "</div>" +
+      '<div class="feedback-explain">' + (answered ? escapeHtml(item.explain) : "") + "</div>" +
+      "</div>" +
+      '<div class="q-actions">' +
+      '<span style="font-size:0.86rem; color:var(--muted); font-weight:700;">' +
+      (answered ? "تم تسجيل إجابتك في التحدي" : "اختر إجابة واحدة فقط") +
+      "</span>" +
+      "<div>" + navHtml + "</div>" +
+      "</div>";
 
     if (!answered) {
-      qBox.querySelectorAll(".option-btn").forEach((optBtn) => {
-        optBtn.addEventListener("click", () => {
+      qBox.querySelectorAll(".option-btn").forEach(function (optBtn) {
+        optBtn.addEventListener("click", function () {
           const chosen = Number(optBtn.getAttribute("data-opt"));
           state.stage3Answers[qIdx] = chosen;
           if (chosen === item.correct) {
@@ -1990,7 +2011,7 @@
 
     const nextBtn = document.getElementById("stage3NextBtn");
     if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
+      nextBtn.addEventListener("click", function () {
         if (state.stage3Index < STAGE3_QUESTIONS.length - 1) {
           state.stage3Index++;
           renderStage3();
@@ -2000,7 +2021,7 @@
 
     const toStage4Btn = document.getElementById("toStage4Btn");
     if (toStage4Btn) {
-      toStage4Btn.addEventListener("click", () => {
+      toStage4Btn.addEventListener("click", function () {
         finalizeAndSaveRecord();
         unlockStage("stage4");
         goToStage("stage4");
@@ -2017,58 +2038,59 @@
     const total = s1 + s2 + s3;
     const maxTotal = STAGE1_CHESTS.length + STAGE2_QUESTIONS.length + STAGE3_QUESTIONS.length;
     const pct = Math.round((total / maxTotal) * 100);
-    return { s1, s2, s3, total, maxTotal, pct };
+    return { s1: s1, s2: s2, s3: s3, total: total, maxTotal: maxTotal, pct: pct };
   }
 
   function finalizeAndSaveRecord() {
     if (state.recordSavedForSession) return;
-    const { s1, s2, s3, total, maxTotal, pct } = getTotals();
+    const res = getTotals();
     const now = new Date();
     const dateStr = now.toLocaleDateString("ar-EG");
     const timeStr = now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
-    state.completedDate = `${dateStr} (${timeStr})`;
+    state.completedDate = dateStr + " (" + timeStr + ")";
 
     const records = loadRecords();
     records.unshift({
       studentName: state.studentName,
-      s1: `${s1}/${STAGE1_CHESTS.length}`,
-      s2: `${s2}/${STAGE2_QUESTIONS.length}`,
-      s3: `${s3}/${STAGE3_QUESTIONS.length}`,
-      total: `${total}/${maxTotal}`,
-      pct: `${pct}%`,
+      s1: res.s1 + "/" + STAGE1_CHESTS.length,
+      s2: res.s2 + "/" + STAGE2_QUESTIONS.length,
+      s3: res.s3 + "/" + STAGE3_QUESTIONS.length,
+      total: res.total + "/" + res.maxTotal,
+      pct: res.pct + "%",
       date: state.completedDate
     });
-    localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+    try {
+      localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+    } catch (_) {}
     state.recordSavedForSession = true;
   }
 
   function buildSummaryText() {
-    const { s1, s2, s3, total, maxTotal, pct } = getTotals();
+    const res = getTotals();
     const dateLabel = state.completedDate || new Date().toLocaleDateString("ar-EG");
     return [
       "نتيجة مراجعة: ليالي الامتحان الذكية",
       "المادة: تكنولوجيا المعلومات والاتصالات (الصف الخامس الابتدائي)",
-      `الطالب: ${state.studentName}`,
-      `صندوق الكنز: ${s1} / ${STAGE1_CHESTS.length}`,
-      `اختبر معلوماتك: ${s2} / ${STAGE2_QUESTIONS.length}`,
-      `تحدي الامتحان: ${s3} / ${STAGE3_QUESTIONS.length}`,
-      `الدرجة الكلية: ${total} / ${maxTotal} (${pct}%)`,
-      `التاريخ: ${dateLabel}`
-    ].join("
-");
+      "الطالب: " + state.studentName,
+      "صندوق الكنز: " + res.s1 + " / " + STAGE1_CHESTS.length,
+      "اختبر معلوماتك: " + res.s2 + " / " + STAGE2_QUESTIONS.length,
+      "تحدي الامتحان: " + res.s3 + " / " + STAGE3_QUESTIONS.length,
+      "الدرجة الكلية: " + res.total + " / " + res.maxTotal + " (" + res.pct + "%)",
+      "التاريخ: " + dateLabel
+    ].join("\n");
   }
 
   function renderStage4() {
-    const { total, maxTotal, pct } = getTotals();
+    const res = getTotals();
     document.getElementById("certStudentName").textContent = state.studentName;
-    document.getElementById("certTotalScore").textContent = `${total} / ${maxTotal}`;
-    document.getElementById("certPercentage").textContent = `${pct}%`;
+    document.getElementById("certTotalScore").textContent = res.total + " / " + res.maxTotal;
+    document.getElementById("certPercentage").textContent = res.pct + "%";
     document.getElementById("certDate").textContent = state.completedDate || new Date().toLocaleDateString("ar-EG");
 
     let praise = "أداء مشرف ومثابرة واضحة في مراجعة المحور الأول والثاني، نتمنى لك دوام التفوق والنجاح.";
-    if (pct >= 85) {
+    if (res.pct >= 85) {
       praise = "تفوق باهر وإتقان متميز لمفاهيم تكنولوجيا المعلومات والاتصالات، أحسنت وبارك الله في اجتهادك.";
-    } else if (pct >= 65) {
+    } else if (res.pct >= 65) {
       praise = "نتيجة جيدة جداً تعكس فهماً طيباً للمنهج، ومع قليل من التركيز الإضافي ستصل للقمة بإذن الله.";
     }
     document.getElementById("certSummaryText").textContent = praise;
@@ -2076,11 +2098,11 @@
     const summaryText = buildSummaryText();
     document.getElementById("resultSummaryPreview").textContent = summaryText;
 
-    const waUrl = `https://wa.me/${TEACHER_PHONE}?text=${encodeURIComponent(summaryText)}`;
+    const waUrl = "https://wa.me/" + TEACHER_PHONE + "?text=" + encodeURIComponent(summaryText);
     document.getElementById("whatsappSendBtn").setAttribute("href", waUrl);
   }
 
-  document.getElementById("copySummaryBtn").addEventListener("click", async () => {
+  document.getElementById("copySummaryBtn").addEventListener("click", async function () {
     const text = buildSummaryText();
     const feedback = document.getElementById("copyFeedback");
     try {
@@ -2091,11 +2113,11 @@
     }
   });
 
-  document.getElementById("printCertBtn").addEventListener("click", () => {
+  document.getElementById("printCertBtn").addEventListener("click", function () {
     window.print();
   });
 
-  document.getElementById("restartExamBtn").addEventListener("click", () => {
+  document.getElementById("restartExamBtn").addEventListener("click", function () {
     state.studentName = "";
     state.activeStage = "home";
     state.unlockedStage = "home";
@@ -2110,7 +2132,7 @@
 
     studentNameInput.value = "";
     nameError.textContent = "";
-    headerStudentBadge.innerHTML = `الطالب: <span>لم يُدخل بعد</span>`;
+    headerStudentBadge.innerHTML = "الطالب: <span>لم يُدخل بعد</span>";
     stage4Btn.style.display = "none";
     goToStage("home");
   });
@@ -2125,20 +2147,22 @@
   const teacherAuthBox = document.getElementById("teacherAuthBox");
   const teacherPanelBox = document.getElementById("teacherPanelBox");
 
-  openTeacherBtn.addEventListener("click", () => {
+  openTeacherBtn.addEventListener("click", function () {
     teacherModal.classList.add("open");
     teacherPinInput.value = "";
     pinError.textContent = "";
     teacherAuthBox.style.display = "block";
     teacherPanelBox.style.display = "none";
-    setTimeout(() => teacherPinInput.focus(), 80);
+    setTimeout(function () {
+      teacherPinInput.focus();
+    }, 80);
   });
 
-  closeTeacherBtn.addEventListener("click", () => {
+  closeTeacherBtn.addEventListener("click", function () {
     teacherModal.classList.remove("open");
   });
 
-  teacherModal.addEventListener("click", (e) => {
+  teacherModal.addEventListener("click", function (e) {
     if (e.target === teacherModal) {
       teacherModal.classList.remove("open");
     }
@@ -2156,7 +2180,7 @@
   }
 
   verifyPinBtn.addEventListener("click", checkPin);
-  teacherPinInput.addEventListener("keydown", (e) => {
+  teacherPinInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") checkPin();
   });
 
@@ -2177,34 +2201,36 @@
     tbody.innerHTML = "";
 
     if (records.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد سجلات محفوظة حالياً.</td></tr>`;
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد سجلات محفوظة حالياً.</td></tr>';
       return;
     }
 
-    records.forEach((rec, i) => {
+    records.forEach(function (rec, i) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${i + 1}</td>
-        <td><strong>${escapeHtml(rec.studentName)}</strong></td>
-        <td>${escapeHtml(rec.s1)}</td>
-        <td>${escapeHtml(rec.s2)}</td>
-        <td>${escapeHtml(rec.s3)}</td>
-        <td><strong>${escapeHtml(rec.total)} (${escapeHtml(rec.pct)})</strong></td>
-        <td>${escapeHtml(rec.date)}</td>
-      `;
+      tr.innerHTML =
+        "<td>" + (i + 1) + "</td>" +
+        "<td><strong>" + escapeHtml(rec.studentName) + "</strong></td>" +
+        "<td>" + escapeHtml(rec.s1) + "</td>" +
+        "<td>" + escapeHtml(rec.s2) + "</td>" +
+        "<td>" + escapeHtml(rec.s3) + "</td>" +
+        "<td><strong>" + escapeHtml(rec.total) + " (" + escapeHtml(rec.pct) + ")</strong></td>" +
+        "<td>" + escapeHtml(rec.date) + "</td>";
       tbody.appendChild(tr);
     });
   }
 
-  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  document.getElementById("exportCsvBtn").addEventListener("click", function () {
     const records = loadRecords();
     const headers = ["الاسم الثلاثي", "صندوق الكنز", "اختبر معلوماتك", "تحدي الامتحان", "المجموع", "النسبة", "التاريخ"];
-    const rows = records.map((r) => [r.studentName, r.s1, r.s2, r.s3, r.total, r.pct, r.date]);
-    const csvLines = [headers, ...rows].map((row) =>
-      row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")
-    );
-    const blob = new Blob(["﻿" + csvLines.join("
-")], { type: "text/csv;charset=utf-8;" });
+    const rows = records.map(function (r) {
+      return [r.studentName, r.s1, r.s2, r.s3, r.total, r.pct, r.date];
+    });
+    const csvLines = [headers].concat(rows).map(function (row) {
+      return row.map(function (cell) {
+        return '"' + String(cell !== undefined && cell !== null ? cell : "").replace(/"/g, '""') + '"';
+      }).join(",");
+    });
+    const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -2215,13 +2241,15 @@
     URL.revokeObjectURL(url);
   });
 
-  document.getElementById("clearRecordsBtn").addEventListener("click", () => {
-    localStorage.removeItem(STORAGE_RECORDS_KEY);
+  document.getElementById("clearRecordsBtn").addEventListener("click", function () {
+    try {
+      localStorage.removeItem(STORAGE_RECORDS_KEY);
+    } catch (_) {}
     renderRecordsTable();
   });
 
   function escapeHtml(str) {
-    return String(str ?? "")
+    return String(str !== undefined && str !== null ? str : "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
